@@ -1,0 +1,1 @@
+import{W as e}from"./index-BLHCWZCL.js";class c extends e{async showTopSafeArea(o){const F=o.color||"#FFFFFF";console.log("SHOW TOP SAFE AREA",F)}async showBottomSafeArea(o){const F=o.color||"#FFFFFF";console.log("SHOW BOTTOM SAFE AREA",F)}}export{c as CapSafeAreaWeb};

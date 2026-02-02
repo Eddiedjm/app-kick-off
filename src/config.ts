@@ -1,16 +1,30 @@
 // Configuración de API - se determina automáticamente según plataforma.
 // Puedes sobreescribir mediante las variables de entorno:
-// - REACT_APP_API_URL (valor por defecto para web)
-// - REACT_APP_API_URL_IOS (valor para iOS nativo)
-// - REACT_APP_API_URL_ANDROID (valor para Android nativo)
+// - VITE_API_URL o VITE_API_BASE (valor por defecto para web)
+// - VITE_API_URL_IOS o VITE_API_BASE_IOS (valor para iOS nativo)
+// - VITE_API_URL_ANDROID o VITE_API_BASE_ANDROID (valor para Android nativo)
+// Compatibilidad: REACT_APP_* si existe en .env
 // Nota: en un dispositivo Android/emulador el host local suele ser 10.0.2.2
 // para el emulator de Android Studio. En iOS simulator puede usarse localhost.
 
 import { Capacitor } from "@capacitor/core";
 
-const DEFAULT_WEB = process.env.REACT_APP_API_URL || "http://localhost:3000";
-const OVERRIDE_IOS = process.env.REACT_APP_API_URL_IOS;
-const OVERRIDE_ANDROID = process.env.REACT_APP_API_URL_ANDROID;
+const DEFAULT_WEB =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE ||
+  import.meta.env.REACT_APP_API_URL ||
+  import.meta.env.REACT_APP_API_BASE ||
+  "http://localhost:3000";
+const OVERRIDE_IOS =
+  import.meta.env.VITE_API_URL_IOS ||
+  import.meta.env.VITE_API_BASE_IOS ||
+  import.meta.env.REACT_APP_API_URL_IOS ||
+  import.meta.env.REACT_APP_API_BASE_IOS;
+const OVERRIDE_ANDROID =
+  import.meta.env.VITE_API_URL_ANDROID ||
+  import.meta.env.VITE_API_BASE_ANDROID ||
+  import.meta.env.REACT_APP_API_URL_ANDROID ||
+  import.meta.env.REACT_APP_API_BASE_ANDROID;
 
 function resolveApiBase(): string {
   try {

@@ -26,6 +26,7 @@ export interface RegisterData {
   email: string;
   username: string;
   role: string;
+  roleId?: number;
   password: string;
   mobile?: string;
 }
@@ -118,7 +119,6 @@ async function signin(credentials: Credentials): Promise<UserData> {
       localStorage.setItem(USER_KEY, JSON.stringify(mockUser));
       await profileData.set(mockUser);
 
-      // Invalidar caché en modo mock
       try {
         await queryClient.invalidateQueries({ queryKey: ["profile"] });
       } catch (e) {

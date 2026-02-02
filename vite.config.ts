@@ -3,14 +3,15 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  envPrefix: ["VITE_", "REACT_APP_"],
   server: {
     port: 3000,
-    host: "0.0.0.0", // Permite conexiones desde dispositivos externos
+    host: "localhost",
     strictPort: true,
     hmr: {
       // Hot Module Replacement - cambios en tiempo real
       protocol: "ws",
-      host: "0.0.0.0",
+      host: "localhost",
       port: 3000,
     },
   },

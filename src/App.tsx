@@ -32,9 +32,11 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Home from "./pages/Home";
 import Profile from "./pages/Profile";
+import Welcome from "./pages/Welcome";
 import { authService } from "./services/auth.service";
 import { initStorage } from "./storage";
 import { updateService } from "./services/update.service";
+
 
 // Configuración de React Query para datos en tiempo real
 const queryClient = new QueryClient({
@@ -85,6 +87,7 @@ const App: React.FC = () => {
       setIsAuthenticated(authService.isAuthenticated());
     }
   };
+
 
   // Configurar StatusBar para dispositivos nativos
   const setupStatusBar = async () => {
@@ -162,6 +165,7 @@ const App: React.FC = () => {
 
         // Verificar autenticación usando Preferences (async)
         await refreshAuthState();
+
 
         // Configurar botón de retroceso
         setupBackButton();
@@ -248,6 +252,7 @@ const App: React.FC = () => {
     );
   }
 
+
   return (
     <QueryClientProvider client={queryClient}>
       <IonApp>
@@ -272,6 +277,9 @@ const App: React.FC = () => {
 
         <IonReactRouter>
           <IonRouterOutlet>
+            <RouteComp exact path="/welcome">
+              {isAuthenticated ? <RedirectComp to="/tabs/inicio" /> : <Welcome />}
+            </RouteComp>
             <RouteComp exact path="/login">
               {isAuthenticated ? <RedirectComp to="/tabs/inicio" /> : <Login />}
             </RouteComp>
@@ -302,7 +310,7 @@ const App: React.FC = () => {
               )}
             </RouteComp>
             <RouteComp exact path="/">
-              <RedirectComp to={isAuthenticated ? "/tabs/inicio" : "/login"} />
+              <RedirectComp to={isAuthenticated ? "/tabs/inicio" : "/welcome"} />
             </RouteComp>
           </IonRouterOutlet>
         </IonReactRouter>

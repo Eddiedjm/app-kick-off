@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { authService } from '../services/auth.service';
-import { API_BASE, USE_MOCK_FALLBACK } from '../config';
+import { USE_MOCK_FALLBACK } from '../config';
+import api from '../lib/api';
 
 // Tipos
 export interface User {
@@ -18,35 +19,8 @@ export interface User {
 
 // Función para hacer fetch con autenticación
 async function fetchWithAuth<T>(endpoint: string): Promise<T> {
-  const token = authService.getToken();
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
   try {
-    const response = await fetch(`${API_BASE}${endpoint}`, {
-      credentials: 'include',
-      headers,
-    });
-
-    if (response.status === 401 || response.status === 403) {
-      if (USE_MOCK_FALLBACK) {
-        const localUser = authService.getCurrentUser();
-        if (localUser) {
-          return localUser as T;
-        }
-      }
-      await authService.signout();
-      window.location.href = '/login';
-      throw new Error('No autorizado');
-    }
-
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
-
-    return response.json();
+    return await api.get<T>(endpoint);
   } catch (error) {
     if (USE_MOCK_FALLBACK) {
       const isProfileEndpoint = endpoint.includes('/api/auth/user') || endpoint.includes('/api/auth/profile');
@@ -61,34 +35,17 @@ async function fetchWithAuth<T>(endpoint: string): Promise<T> {
 
 // Función para actualizar datos con autenticación
 async function updateWithAuth<T>(endpoint: string, data: Partial<T>): Promise<T> {
-  const token = authService.getToken();
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    method: 'PUT',
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: JSON.stringify(data),
-  });
-
-  if (response.status === 401 || response.status === 403) {
+  try {
+    return await api.put<T>(endpoint, data);
+  } catch (error) {
     if (USE_MOCK_FALLBACK) {
       const localUser = authService.getCurrentUser();
       if (localUser) {
         return localUser as T;
       }
     }
-    await authService.signout();
-    window.location.href = '/login';
-    throw new Error('No autorizado');
+    throw error;
   }
-
-  if (!response.ok) {
-    throw new Error(`Error ${response.status}: ${response.statusText}`);
-  }
-
-  return response.json();
 }
 
 /**

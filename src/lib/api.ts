@@ -143,9 +143,12 @@ async function request<T = any>(
     ...extraHeaders,
   };
 
-  // Si requiere autenticación y no hay token, lanzar error
+  // Si requiere autenticación y no hay token ni cookie de sesión, lanzar error
   if (requiresAuth && !getToken()) {
-    throw new Error("No autenticado");
+    const { value: cookie } = await Preferences.get({ key: "session_cookie" });
+    if (!cookie) {
+      throw new Error("No autenticado");
+    }
   }
 
   const url = buildUrl(endpoint);

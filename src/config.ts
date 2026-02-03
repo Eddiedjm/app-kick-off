@@ -54,4 +54,8 @@ function resolveApiBase(): string {
 export const API_BASE = resolveApiBase();
 
 // Si true, ante fallo de red usa mock local para desarrollo sin backend
-export const USE_MOCK_FALLBACK = true;
+const MOCK_FLAG =
+  import.meta.env.VITE_USE_MOCK_FALLBACK ||
+  import.meta.env.REACT_APP_USE_MOCK_FALLBACK ||
+  "false";
+export const USE_MOCK_FALLBACK = String(MOCK_FLAG).toLowerCase() === "true";
